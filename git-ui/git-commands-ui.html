@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git Commands — Interactive Cheat Sheet &amp; Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #161b22;
+      --sidebar: #161b22;
+      --border: #30363d;
+      --card-border: #21262d;
+      --foreground: #e6edf3;
+      --muted-foreground: #8b949e;
+      --placeholder: #6e7681;
+      --code-foreground: #e6edf3;
+      --primary: #58a6ff;
+      --primary-foreground: #0d1117;
+      --secondary: #21262d;
+      --secondary-foreground: #c9d1d9;
+      --accent: #1f6feb;
+      --link: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --error: #f85149;
+      --chart-1: #58a6ff;
+      --chart-2: #3fb950;
+      --chart-3: #d29922;
+      --chart-4: #bc8cff;
+      --chart-5: #ff7b72;
+      --chart-6: #39c5cf;
+    }
+    [data-theme="light"] {
+      --background: #f6f8fa;
+      --content: #f6f8fa;
+      --card: #ffffff;
+      --sidebar: #ffffff;
+      --border: #d0d7de;
+      --card-border: #e1e4e8;
+      --foreground: #1f2328;
+      --muted-foreground: #656d76;
+      --placeholder: #8c959f;
+      --code-foreground: #1f2328;
+      --primary: #0969da;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f4f6;
+      --secondary-foreground: #24292f;
+      --accent: #0969da;
+      --link: #0969da;
+      --success: #1a7f37;
+      --warning: #9a6700;
+      --error: #cf222e;
+      --chart-1: #0969da;
+      --chart-2: #1a7f37;
+      --chart-3: #9a6700;
+      --chart-4: #8250df;
+      --chart-5: #cf222e;
+      --chart-6: #0e7490;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .badge-safe    { background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 40%, transparent); color: var(--success); }
+    .badge-writes  { background: color-mix(in srgb, var(--primary) 13%, transparent); border-color: color-mix(in srgb, var(--primary) 40%, transparent); color: var(--primary); }
+    .badge-warn    { background: color-mix(in srgb, var(--warning) 14%, transparent); border-color: color-mix(in srgb, var(--warning) 45%, transparent); color: var(--warning); }
+    .badge-danger  { background: color-mix(in srgb, var(--error) 14%, transparent); border-color: color-mix(in srgb, var(--error) 45%, transparent); color: var(--error); }
+    .pill-active   { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .surface-sub   { background: color-mix(in srgb, var(--background) 65%, var(--card)); }
+    .cmd-toggle:hover { background: color-mix(in srgb, var(--secondary) 45%, transparent); }
+    .placeholder-tok {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+    .zone-active {
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .star-active { color: var(--warning); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg border badge-writes flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight">Git Commands Reference</h1>
+              <span id="visible-count" class="text-xs mono px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">29 commands</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Search, customize placeholders, inspect Git zones, and copy ready-to-run commands</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="./index.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition flex items-center gap-1" title="Back to launcher">← All UIs</a>
+          <button id="btn-theme-toggle" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="Toggle light/dark theme">☀️ Light</button>
+          <button id="btn-toggle-builder" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Customize Values</span>
+          </button>
+          <button id="btn-favorites-only" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-1.5">
+            <span id="fav-btn-star">☆</span>
+            <span>Starred (<span id="fav-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + Risk Filter -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+        <div class="relative flex-1 min-w-[200px]">
+          <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search-input" type="text" placeholder="Search commands, flags, or actions… (press /)" class="w-full pl-9 pr-14 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          <button id="btn-clear-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">Clear</button>
+        </div>
+
+        <select id="safety-filter" class="text-xs px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+          <option value="all">All impact levels</option>
+          <option value="safe">Read-only / Safe</option>
+          <option value="writes">Local / Remote change</option>
+          <option value="warn">Rewrites history</option>
+          <option value="danger">Destructive / Caution</option>
+        </select>
+      </div>
+
+      <!-- Placeholder Customizer Drawer -->
+      <div id="builder-drawer" class="hidden pt-3 border-t border-[var(--card-border)] space-y-2.5 fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Fill placeholders to generate copy-ready commands across the entire sheet:</span>
+          <button id="btn-reset-vars" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Reset defaults</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>&lt;branch&gt;</span>
+            <input data-var="branch" type="text" placeholder="feature-login" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>&lt;file&gt;</span>
+            <input data-var="file" type="text" placeholder="notes.txt" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>&lt;commit&gt;</span>
+            <input data-var="commit" type="text" placeholder="a1b2c3d" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>&lt;url&gt;</span>
+            <input data-var="url" type="text" placeholder="https://github.com/org/repo.git" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>Commit message</span>
+            <input data-var="msg" type="text" placeholder="Add feature" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>User name</span>
+            <input data-var="name" type="text" placeholder="Your Name" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <span>User email</span>
+            <input data-var="email" type="text" placeholder="you@example.com" class="var-input w-full text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 text-xs text-[var(--foreground)] py-1.5 cursor-pointer">
+              <input id="toggle-apply-vars" type="checkbox" class="accent-[var(--primary)]" checked />
+              <span>Substitute live values</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap pt-1">
+        <!-- Populated by JS -->
+      </div>
+    </header>
+
+    <!-- Git Four-Zones Quick Legend -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Git Zones:</span>
+        <span class="px-2 py-0.5 rounded border border-[var(--card-border)] surface-sub">Working Tree</span>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <span class="px-2 py-0.5 rounded border border-[var(--card-border)] surface-sub">Staging Area</span>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <span class="px-2 py-0.5 rounded border border-[var(--card-border)] surface-sub">Local Repo</span>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <span class="px-2 py-0.5 rounded border border-[var(--card-border)] surface-sub">Remote</span>
+      </div>
+      <span class="text-[var(--muted-foreground)]">Click any command to see which zones it touches &amp; usage tips</span>
+    </section>
+
+    <!-- Command Groups Container -->
+    <main id="commands-container" class="space-y-4">
+      <!-- Populated by JS -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-10 text-center space-y-2">
+      <div class="text-sm font-medium">No matching Git commands</div>
+      <p class="text-xs text-[var(--muted-foreground)]">Try clearing your search, switching categories, or turning off the Starred filter.</p>
+      <button id="btn-reset-all-filters" class="mt-2 text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Show all commands</button>
+    </div>
+
+    <!-- Copy Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-xs font-medium shadow-lg hidden fade-in flex items-center gap-2 z-50">
+      <span class="text-[var(--success)]">✓</span>
+      <span id="toast-text" class="mono">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "setup",    label: "Setup & Config",     color: "var(--chart-1)" },
+      { id: "create",   label: "Create & Clone",     color: "var(--chart-2)" },
+      { id: "staging",  label: "Staging & Commit",   color: "var(--chart-3)" },
+      { id: "branch",   label: "Branch & Merge",     color: "var(--chart-4)" },
+      { id: "remote",   label: "Remote Sync",        color: "var(--chart-5)" },
+      { id: "history",  label: "History & Diffs",    color: "var(--chart-6)" },
+      { id: "undo",     label: "Undoing Changes",    color: "var(--error)" },
+      { id: "stash",    label: "Stashing",           color: "var(--warning)" },
+    ];
+
+    const ZONES = ["Working Tree", "Staging Area", "Local Repo", "Remote"];
+
+    const COMMANDS = [
+      // Setup & Configuration
+      {
+        id: "cfg-name", cat: "setup", safety: "writes",
+        cmd: `git config --global user.name "{name}"`,
+        summary: "Set the author name attached to your commits",
+        tip: "Stored in ~/.gitconfig and used across all repositories unless overridden locally.",
+        zones: ["Local Repo"],
+        tags: ["config", "identity", "author", "setup", "global"]
+      },
+      {
+        id: "cfg-email", cat: "setup", safety: "writes",
+        cmd: `git config --global user.email "{email}"`,
+        summary: "Set the author email attached to your commits",
+        tip: "Match this to your Git hosting account email so commits link to your profile.",
+        zones: ["Local Repo"],
+        tags: ["config", "email", "identity", "setup", "global"]
+      },
+      {
+        id: "cfg-list", cat: "setup", safety: "safe",
+        cmd: `git config --list`,
+        summary: "View all effective Git configuration settings",
+        tip: "Add --show-origin to see which config file each setting came from.",
+        zones: ["Local Repo"],
+        tags: ["config", "list", "settings", "view", "inspect"]
+      },
+
+      // Creating & Cloning Repositories
+      {
+        id: "init", cat: "create", safety: "writes",
+        cmd: `git init`,
+        summary: "Initialize a new Git repository in the current folder",
+        tip: "Creates a hidden .git directory. Use git init -b main to choose the initial branch name.",
+        zones: ["Working Tree", "Local Repo"],
+        tags: ["init", "create", "new", "repo", "repository"]
+      },
+      {
+        id: "clone", cat: "create", safety: "writes",
+        cmd: `git clone {url}`,
+        summary: "Clone a remote repository to your machine",
+        tip: "Automatically sets up the remote named origin and checks out the default branch.",
+        zones: ["Remote", "Local Repo", "Working Tree"],
+        tags: ["clone", "download", "remote", "copy", "repo"]
+      },
+
+      // Status, Staging & Committing
+      {
+        id: "status", cat: "staging", safety: "safe",
+        cmd: `git status`,
+        summary: "Show modified, staged, and untracked files",
+        tip: "Run with --short (-s) for a compact one-line-per-file view.",
+        zones: ["Working Tree", "Staging Area"],
+        tags: ["status", "modified", "staged", "untracked", "check"]
+      },
+      {
+        id: "add-file", cat: "staging", safety: "writes",
+        cmd: `git add {file}`,
+        summary: "Stage changes in a specific file for the next commit",
+        tip: "Prefer staging specific files (or git add -p) to keep commits focused.",
+        zones: ["Working Tree", "Staging Area"],
+        tags: ["add", "stage", "file", "index"]
+      },
+      {
+        id: "add-all", cat: "staging", safety: "writes",
+        cmd: `git add .`,
+        summary: "Stage all changes in the current directory",
+        tip: "Stages new, modified, and deleted files while respecting .gitignore.",
+        zones: ["Working Tree", "Staging Area"],
+        tags: ["add", "stage", "all", "everything"]
+      },
+      {
+        id: "commit-m", cat: "staging", safety: "writes",
+        cmd: `git commit -m "{msg}"`,
+        summary: "Commit staged changes with a message",
+        tip: "Write imperative, concise messages (e.g., \"Fix login redirect\").",
+        zones: ["Staging Area", "Local Repo"],
+        tags: ["commit", "save", "snapshot", "message"]
+      },
+      {
+        id: "commit-amend", cat: "staging", safety: "warn",
+        cmd: `git commit --amend`,
+        summary: "Edit the most recent commit message or contents",
+        tip: "Rewrites the last commit hash—avoid amending commits you've already pushed to shared branches.",
+        zones: ["Staging Area", "Local Repo"],
+        tags: ["commit", "amend", "edit", "last", "rewrite"]
+      },
+
+      // Branching & Merging
+      {
+        id: "branch-list", cat: "branch", safety: "safe",
+        cmd: `git branch`,
+        summary: "List local branches and highlight the active one",
+        tip: "Pass -a to include remote-tracking branches or -vv to see upstream status.",
+        zones: ["Local Repo"],
+        tags: ["branch", "list", "show"]
+      },
+      {
+        id: "switch-c", cat: "branch", safety: "writes",
+        cmd: `git switch -c {branch}`,
+        summary: "Create and switch to a new branch",
+        tip: "Modern replacement for git checkout -b <branch>.",
+        zones: ["Local Repo", "Working Tree"],
+        tags: ["switch", "checkout", "branch", "create", "new"]
+      },
+      {
+        id: "switch", cat: "branch", safety: "writes",
+        cmd: `git switch {branch}`,
+        summary: "Switch to an existing branch",
+        tip: "Use git switch - to quickly jump back to the previous branch.",
+        zones: ["Local Repo", "Working Tree"],
+        tags: ["switch", "checkout", "branch", "change"]
+      },
+      {
+        id: "merge", cat: "branch", safety: "writes",
+        cmd: `git merge {branch}`,
+        summary: "Merge <branch> into the currently checked-out branch",
+        tip: "Fast-forwards when possible; creates a merge commit when histories diverged. May trigger conflicts.",
+        zones: ["Local Repo", "Working Tree"],
+        tags: ["merge", "combine", "join", "branch", "conflict"]
+      },
+      {
+        id: "rebase", cat: "branch", safety: "warn",
+        cmd: `git rebase {branch}`,
+        summary: "Reapply current branch commits on top of <branch>",
+        tip: "Creates a linear history, but rewrites commit hashes—only rebase unpushed/personal branches.",
+        zones: ["Local Repo", "Working Tree"],
+        tags: ["rebase", "history", "linear", "rewrite", "branch"]
+      },
+      {
+        id: "branch-d", cat: "branch", safety: "writes",
+        cmd: `git branch -d {branch}`,
+        summary: "Delete a merged local branch safely",
+        tip: "Git refuses if the branch has unmerged commits (use -D only when you are sure you want to discard them).",
+        zones: ["Local Repo"],
+        tags: ["branch", "delete", "remove", "cleanup"]
+      },
+
+      // Syncing with Remotes
+      {
+        id: "remote-v", cat: "remote", safety: "safe",
+        cmd: `git remote -v`,
+        summary: "List configured remote repositories and their URLs",
+        tip: "Shows separate fetch and push URLs for each remote (usually origin).",
+        zones: ["Remote"],
+        tags: ["remote", "url", "origin", "list"]
+      },
+      {
+        id: "fetch", cat: "remote", safety: "safe",
+        cmd: `git fetch`,
+        summary: "Download remote changes without merging them",
+        tip: "Updates remote-tracking refs (e.g., origin/main) while keeping your working tree untouched.",
+        zones: ["Remote", "Local Repo"],
+        tags: ["fetch", "download", "sync", "remote", "update"]
+      },
+      {
+        id: "pull", cat: "remote", safety: "writes",
+        cmd: `git pull`,
+        summary: "Fetch and integrate remote changes into your branch",
+        tip: "Equivalent to git fetch followed by git merge (or rebase if configured with pull.rebase).",
+        zones: ["Remote", "Local Repo", "Working Tree"],
+        tags: ["pull", "fetch", "merge", "sync", "update"]
+      },
+      {
+        id: "push", cat: "remote", safety: "writes",
+        cmd: `git push`,
+        summary: "Push local commits to the tracked remote branch",
+        tip: "If rejected because the remote is ahead, pull/rebase first before pushing again.",
+        zones: ["Local Repo", "Remote"],
+        tags: ["push", "upload", "publish", "remote"]
+      },
+      {
+        id: "push-u", cat: "remote", safety: "writes",
+        cmd: `git push -u origin {branch}`,
+        summary: "Push a new branch and set upstream tracking",
+        tip: "After running this once, plain git push and git pull will work on this branch.",
+        zones: ["Local Repo", "Remote"],
+        tags: ["push", "upstream", "track", "new branch", "origin"]
+      },
+
+      // Viewing History & Diffs
+      {
+        id: "log-graph", cat: "history", safety: "safe",
+        cmd: `git log --oneline --graph --all`,
+        summary: "Display a compact visual commit history across all branches",
+        tip: "Great for visualizing branch forks, merges, HEAD, and origin/main at a glance.",
+        zones: ["Local Repo"],
+        tags: ["log", "history", "graph", "oneline", "commits", "branches"]
+      },
+      {
+        id: "diff", cat: "history", safety: "safe",
+        cmd: `git diff`,
+        summary: "Show unstaged line-by-line changes in tracked files",
+        tip: "Compares Working Tree against the Staging Area.",
+        zones: ["Working Tree", "Staging Area"],
+        tags: ["diff", "changes", "compare", "unstaged"]
+      },
+      {
+        id: "diff-staged", cat: "history", safety: "safe",
+        cmd: `git diff --staged`,
+        summary: "Show changes that are staged for the next commit",
+        tip: "Review right before running git commit to catch stray debug code.",
+        zones: ["Staging Area", "Local Repo"],
+        tags: ["diff", "staged", "cached", "compare", "review"]
+      },
+      {
+        id: "show", cat: "history", safety: "safe",
+        cmd: `git show {commit}`,
+        summary: "Inspect the metadata and diff of a specific commit",
+        tip: "Omit <commit> to inspect HEAD (your latest commit).",
+        zones: ["Local Repo"],
+        tags: ["show", "inspect", "commit", "details", "diff"]
+      },
+
+      // Undoing Changes
+      {
+        id: "restore-file", cat: "undo", safety: "danger",
+        cmd: `git restore {file}`,
+        summary: "Discard unstaged edits in a file",
+        tip: "Unstaged changes discarded this way cannot be recovered via Git!",
+        zones: ["Staging Area", "Working Tree"],
+        tags: ["restore", "discard", "undo", "revert", "file"]
+      },
+      {
+        id: "restore-staged", cat: "undo", safety: "safe",
+        cmd: `git restore --staged {file}`,
+        summary: "Unstage a file while keeping your working tree edits",
+        tip: "Safe way to remove a file from the next commit without losing your work.",
+        zones: ["Staging Area"],
+        tags: ["restore", "unstage", "undo", "keep"]
+      },
+      {
+        id: "reset-soft", cat: "undo", safety: "warn",
+        cmd: `git reset --soft HEAD~1`,
+        summary: "Undo the last commit, keeping its changes staged",
+        tip: "Handy when you committed too early or want to re-split the last commit.",
+        zones: ["Local Repo", "Staging Area"],
+        tags: ["reset", "soft", "undo", "commit", "keep staged"]
+      },
+      {
+        id: "reset-hard", cat: "undo", safety: "danger",
+        cmd: `git reset --hard HEAD~1`,
+        summary: "Undo the last commit and permanently discard its changes",
+        tip: "Caution: wipes both staged and unstaged changes in tracked files.",
+        zones: ["Local Repo", "Staging Area", "Working Tree"],
+        tags: ["reset", "hard", "undo", "discard", "delete", "danger"]
+      },
+      {
+        id: "revert", cat: "undo", safety: "writes",
+        cmd: `git revert {commit}`,
+        summary: "Create a new commit that reverses <commit>",
+        tip: "Safe for shared/pushed branches because it preserves history instead of rewriting it.",
+        zones: ["Local Repo", "Working Tree"],
+        tags: ["revert", "undo", "safe", "history", "shared"]
+      },
+
+      // Stashing
+      {
+        id: "stash", cat: "stash", safety: "writes",
+        cmd: `git stash`,
+        summary: "Temporarily save uncommitted changes and clean the working tree",
+        tip: "Add -u to include untracked files, or -m \"label\" to name the stash.",
+        zones: ["Working Tree", "Staging Area"],
+        tags: ["stash", "save", "temporary", "switch branch"]
+      },
+      {
+        id: "stash-list", cat: "stash", safety: "safe",
+        cmd: `git stash list`,
+        summary: "List all saved stashes with their index labels",
+        tip: "Shows entries like stash@{0}: WIP on main...",
+        zones: ["Local Repo"],
+        tags: ["stash", "list", "show", "view"]
+      },
+      {
+        id: "stash-pop", cat: "stash", safety: "writes",
+        cmd: `git stash pop`,
+        summary: "Reapply the latest stash and remove it from the stash list",
+        tip: "Use git stash apply instead if you want to keep the stash saved afterward.",
+        zones: ["Local Repo", "Working Tree"],
+        tags: ["stash", "pop", "restore", "apply"]
+      },
+    ];
+
+    const DEFAULT_VARS = {
+      branch: "<branch>",
+      file: "<file>",
+      commit: "<commit>",
+      url: "<url>",
+      msg: "Commit message",
+      name: "Your Name",
+      email: "you@example.com",
+    };
+
+    const SAFETY_META = {
+      safe:   { label: "Safe",       cls: "badge-safe" },
+      writes: { label: "Modifies",   cls: "badge-writes" },
+      warn:   { label: "Rewrites",   cls: "badge-warn" },
+      danger: { label: "Caution",    cls: "badge-danger" },
+    };
+
+    // UI State
+    let activeCategory = "all";
+    let searchQuery = "";
+    let safetyFilter = "all";
+    let favoritesOnly = false;
+    let expandedId = null;
+    let applyVars = true;
+    let customVars = { branch: "", file: "", commit: "", url: "", msg: "", name: "", email: "" };
+    let favorites = new Set();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("git_cheat_favs") || "[]");
+      if (Array.isArray(saved)) favorites = new Set(saved);
+    } catch {}
+
+    function saveFavs() {
+      try { localStorage.setItem("git_cheat_favs", JSON.stringify([...favorites])); } catch {}
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function resolveCommandText(template) {
+      return template.replace(/\{(\w+)\}/g, (_, key) => {
+        const val = applyVars && customVars[key].trim() ? customVars[key].trim() : DEFAULT_VARS[key];
+        return val;
+      });
+    }
+
+    function renderCommandHighlighted(template) {
+      return esc(template).replace(/\{(\w+)\}/g, (_, key) => {
+        const custom = applyVars && customVars[key].trim();
+        const text = custom ? customVars[key].trim() : DEFAULT_VARS[key];
+        if (custom) return `<span class="placeholder-tok font-semibold">${esc(text)}</span>`;
+        return `<span class="placeholder-tok">${esc(text)}</span>`;
+      });
+    }
+
+    // Toast feedback
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = text;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 1700);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied: ${text}`);
+      } catch {
+        // Fallback textarea copy
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast(`Copied: ${text}`); }
+        catch { showToast("Select text to copy"); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    function getFilteredCommands() {
+      const q = searchQuery.trim().toLowerCase();
+      return COMMANDS.filter(c => {
+        if (activeCategory !== "all" && c.cat !== activeCategory) return false;
+        if (safetyFilter !== "all" && c.safety !== safetyFilter) return false;
+        if (favoritesOnly && !favorites.has(c.id)) return false;
+        if (!q) return true;
+        const haystack = [c.cmd, c.summary, c.tip, c.cat, ...c.tags].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderCategoryPills() {
+      const el = document.getElementById("category-pills");
+      const pill = (id, label, count) => {
+        const active = activeCategory === id;
+        const cls = active
+          ? "pill-active border font-medium"
+          : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]";
+        return `<button data-cat="${id}" class="cat-pill text-xs px-3 py-1.5 rounded-full border transition cursor-pointer ${cls}">${esc(label)} <span class="opacity-75">${count}</span></button>`;
+      };
+
+      const counts = {};
+      COMMANDS.forEach(c => { counts[c.cat] = (counts[c.cat] || 0) + 1; });
+
+      el.innerHTML = [
+        pill("all", "All", COMMANDS.length),
+        ...CATEGORIES.map(cat => pill(cat.id, cat.label, counts[cat.id] || 0))
+      ].join("");
+
+      el.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          render();
+        });
+      });
+    }
+
+    function renderCommands() {
+      const filtered = getFilteredCommands();
+      const container = document.getElementById("commands-container");
+      const emptyEl = document.getElementById("empty-state");
+
+      document.getElementById("visible-count").textContent = `${filtered.length} command${filtered.length === 1 ? "" : "s"}`;
+      document.getElementById("fav-count").textContent = favorites.size;
+      document.getElementById("fav-btn-star").textContent = favoritesOnly ? "★" : "☆";
+      document.getElementById("fav-btn-star").className = favoritesOnly ? "star-active" : "";
+
+      if (!filtered.length) {
+        container.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      // Group filtered commands by category order
+      const groups = CATEGORIES
+        .map(cat => ({ cat, items: filtered.filter(c => c.cat === cat.id) }))
+        .filter(g => g.items.length > 0);
+
+      container.innerHTML = groups.map(({ cat, items }) => `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-3 sm:px-4 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${cat.color};"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">${esc(cat.label)}</h2>
+            </div>
+            <span class="text-xs mono text-[var(--muted-foreground)]">${items.length}</span>
+          </div>
+          <div class="divide-y divide-[var(--card-border)]">
+            ${items.map(c => {
+              const sm = SAFETY_META[c.safety];
+              const isFav = favorites.has(c.id);
+              const isExp = expandedId === c.id;
+              return `
+                <article class="cmd-row transition" data-id="${c.id}">
+                  <div class="px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 cursor-pointer cmd-toggle" data-id="${c.id}">
+                    <div class="flex-1 min-w-0 space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <code class="mono text-xs sm:text-[13px] font-medium text-[var(--code-foreground)] break-all">${renderCommandHighlighted(c.cmd)}</code>
+                        <span class="text-xs px-1.5 py-0.5 rounded border shrink-0 ${sm.cls}">${sm.label}</span>
+                      </div>
+                      <p class="text-xs text-[var(--muted-foreground)]">${esc(c.summary)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button class="fav-btn text-sm px-2 py-1 rounded-lg border border-transparent hover:border-[var(--border)] hover:bg-[var(--background)] cursor-pointer transition ${isFav ? "star-active" : "text-[var(--muted-foreground)]"}" data-id="${c.id}" title="${isFav ? "Remove star" : "Star command"}">${isFav ? "★" : "☆"}</button>
+                      <button class="copy-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer transition flex items-center gap-1.5" data-id="${c.id}">
+                        <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  ${isExp ? `
+                    <div class="px-3 sm:px-4 pb-3 pt-2 surface-sub border-t border-[var(--card-border)] space-y-2.5 fade-in text-xs">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[var(--muted-foreground)] mr-1">Zones touched:</span>
+                        ${ZONES.map((z, idx) => {
+                          const hit = c.zones.includes(z);
+                          return `<span class="px-2 py-0.5 rounded border ${hit ? "zone-active" : "border-[var(--card-border)] text-[var(--muted-foreground)] opacity-60"}">${z}</span>${idx < ZONES.length - 1 ? `<span class="text-[var(--muted-foreground)] opacity-50">→</span>` : ""}`;
+                        }).join("")}
+                      </div>
+                      <p class="text-[var(--foreground)]"><span class="font-semibold text-[var(--primary)]">Tip:</span> ${esc(c.tip)}</p>
+                    </div>
+                  ` : ""}
+                </article>`;
+            }).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      // Attach row events
+      container.querySelectorAll(".cmd-toggle").forEach(el => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest(".copy-btn") || e.target.closest(".fav-btn")) return;
+          const id = el.dataset.id;
+          expandedId = expandedId === id ? null : id;
+          renderCommands();
+        });
+      });
+
+      container.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const c = COMMANDS.find(x => x.id === btn.dataset.id);
+          copyText(resolveCommandText(c.cmd));
+        });
+      });
+
+      container.querySelectorAll(".fav-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          if (favorites.has(id)) favorites.delete(id);
+          else favorites.add(id);
+          saveFavs();
+          renderCommands();
+        });
+      });
+    }
+
+    function render() {
+      renderCategoryPills();
+      renderCommands();
+    }
+
+    // Event Bindings
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("btn-clear-search");
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle("hidden", !searchQuery);
+      renderCommands();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearchBtn.classList.add("hidden");
+      searchInput.focus();
+      renderCommands();
+    });
+
+    document.getElementById("safety-filter").addEventListener("change", (e) => {
+      safetyFilter = e.target.value;
+      renderCommands();
+    });
+
+    document.getElementById("btn-favorites-only").addEventListener("click", () => {
+      favoritesOnly = !favoritesOnly;
+      const btn = document.getElementById("btn-favorites-only");
+      btn.className = favoritesOnly
+        ? "text-xs px-2.5 py-1.5 rounded-lg border badge-warn transition cursor-pointer flex items-center gap-1.5 font-medium"
+        : "text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-1.5";
+      renderCommands();
+    });
+
+    document.getElementById("btn-toggle-builder").addEventListener("click", () => {
+      const d = document.getElementById("builder-drawer");
+      d.classList.toggle("hidden");
+    });
+
+    document.querySelectorAll(".var-input").forEach(input => {
+      input.addEventListener("input", () => {
+        customVars[input.dataset.var] = input.value;
+        renderCommands();
+      });
+    });
+
+    document.getElementById("toggle-apply-vars").addEventListener("change", (e) => {
+      applyVars = e.target.checked;
+      renderCommands();
+    });
+
+    document.getElementById("btn-reset-vars").addEventListener("click", () => {
+      customVars = { branch: "", file: "", commit: "", url: "", msg: "", name: "", email: "" };
+      document.querySelectorAll(".var-input").forEach(i => { i.value = ""; });
+      renderCommands();
+    });
+
+    document.getElementById("btn-reset-all-filters").addEventListener("click", () => {
+      activeCategory = "all";
+      searchQuery = "";
+      safetyFilter = "all";
+      favoritesOnly = false;
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      document.getElementById("safety-filter").value = "all";
+      document.getElementById("btn-favorites-only").className = "text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-1.5";
+      render();
+    });
+
+    // Keyboard shortcut '/' to search
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.blur();
+      }
+    });
+
+    // Standalone theme toggle
+    (function initTheme() {
+      const root = document.documentElement;
+      const saved = (() => { try { return localStorage.getItem("adp_git_ui_theme"); } catch { return null; } })();
+      const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      root.dataset.theme = saved || (prefersLight ? "light" : "dark");
+      const btn = document.getElementById("btn-theme-toggle");
+      const sync = () => { btn.textContent = root.dataset.theme === "light" ? "🌙 Dark" : "☀️ Light"; };
+      sync();
+      btn.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+        try { localStorage.setItem("adp_git_ui_theme", root.dataset.theme); } catch {}
+        sync();
+      });
+    })();
+
+    render();
+  </script>
+</body>
+</html>

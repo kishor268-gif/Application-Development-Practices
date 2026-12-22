@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git Interactive UIs — Application Development Practices</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --card-border: #21262d;
+      --foreground: #e6edf3;
+      --muted-foreground: #8b949e;
+      --primary: #58a6ff;
+      --primary-foreground: #0d1117;
+      --secondary: #21262d;
+      --secondary-foreground: #c9d1d9;
+      --success: #3fb950;
+    }
+    [data-theme="light"] {
+      --background: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --card-border: #e1e4e8;
+      --foreground: #1f2328;
+      --muted-foreground: #656d76;
+      --primary: #0969da;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f4f6;
+      --secondary-foreground: #24292f;
+      --success: #1a7f37;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+    }
+    .icon-box {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      color: var(--primary);
+    }
+    .card-link:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased flex items-center justify-center p-4 sm:p-6">
+  <div class="w-full max-w-3xl space-y-6">
+    <header class="flex items-start justify-between gap-4">
+      <div class="space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Application Development Practices</p>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Interactive Git UIs</h1>
+        <p class="text-sm text-[var(--muted-foreground)]">Two browser-ready tools to practice Git workflows and look up everyday commands.</p>
+      </div>
+      <button id="theme-toggle" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer shrink-0 transition" title="Toggle light/dark theme">
+        Theme
+      </button>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a href="./booknook-git-ui.html" class="card-link block bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 transition">
+        <div class="w-10 h-10 rounded-lg border icon-box flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="18" r="3"></circle>
+            <circle cx="6" cy="6" r="3"></circle>
+            <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+            <line x1="6" y1="9" x2="6" y2="21"></line>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-base font-semibold">BookNook Git Workflow</h2>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Step-by-step simulator with live SVG commit graph, terminal output, merge conflict resolver, and <code class="font-mono">.gitignore</code> tester.</p>
+        </div>
+        <div class="text-xs font-medium text-[var(--primary)]">Open simulator →</div>
+      </a>
+
+      <a href="./git-commands-ui.html" class="card-link block bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 transition">
+        <div class="w-10 h-10 rounded-lg border icon-box flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-base font-semibold">Git Commands Reference</h2>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Searchable cheat sheet covering 33 commands across 8 categories with live placeholder builder, Git zones, bookmarks, and copy buttons.</p>
+        </div>
+        <div class="text-xs font-medium text-[var(--primary)]">Open cheat sheet →</div>
+      </a>
+    </div>
+
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+      <span>Open directly in any browser or enable GitHub Pages to host.</span>
+      <a href="https://github.com/kishor268-gif/Application-Development-Practices" class="text-[var(--primary)] hover:underline">View repository</a>
+    </footer>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const saved = localStorage.getItem("adp_git_ui_theme");
+    const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    root.dataset.theme = saved || (prefersLight ? "light" : "dark");
+    const btn = document.getElementById("theme-toggle");
+    const syncLabel = () => { btn.textContent = root.dataset.theme === "light" ? "🌙 Dark" : "☀️ Light"; };
+    syncLabel();
+    btn.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("adp_git_ui_theme", root.dataset.theme); } catch {}
+      syncLabel();
+    });
+  </script>
+</body>
+</html>

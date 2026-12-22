@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNook — Interactive Git Workflow UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #161b22;
+      --sidebar: #161b22;
+      --border: #30363d;
+      --card-border: #21262d;
+      --foreground: #e6edf3;
+      --muted-foreground: #8b949e;
+      --placeholder: #6e7681;
+      --code-foreground: #e6edf3;
+      --primary: #58a6ff;
+      --primary-foreground: #0d1117;
+      --secondary: #21262d;
+      --secondary-foreground: #c9d1d9;
+      --accent: #1f6feb;
+      --link: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --error: #f85149;
+      --chart-1: #58a6ff;
+      --chart-2: #3fb950;
+      --chart-3: #d29922;
+      --chart-4: #bc8cff;
+      --chart-5: #ff7b72;
+      --chart-6: #39c5cf;
+    }
+    [data-theme="light"] {
+      --background: #f6f8fa;
+      --content: #f6f8fa;
+      --card: #ffffff;
+      --sidebar: #ffffff;
+      --border: #d0d7de;
+      --card-border: #e1e4e8;
+      --foreground: #1f2328;
+      --muted-foreground: #656d76;
+      --placeholder: #8c959f;
+      --code-foreground: #1f2328;
+      --primary: #0969da;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f4f6;
+      --secondary-foreground: #24292f;
+      --accent: #0969da;
+      --link: #0969da;
+      --success: #1a7f37;
+      --warning: #9a6700;
+      --error: #cf222e;
+      --chart-1: #0969da;
+      --chart-2: #1a7f37;
+      --chart-3: #9a6700;
+      --chart-4: #8250df;
+      --chart-5: #cf222e;
+      --chart-6: #0e7490;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .badge-primary { background: color-mix(in srgb, var(--primary) 14%, transparent); border-color: color-mix(in srgb, var(--primary) 40%, transparent); color: var(--primary); }
+    .badge-success { background: color-mix(in srgb, var(--success) 14%, transparent); border-color: color-mix(in srgb, var(--success) 40%, transparent); color: var(--success); }
+    .badge-warning { background: color-mix(in srgb, var(--warning) 14%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning); }
+    .badge-error   { background: color-mix(in srgb, var(--error) 14%, transparent); border-color: color-mix(in srgb, var(--error) 45%, transparent); color: var(--error); }
+    .badge-info    { background: color-mix(in srgb, var(--chart-2) 14%, transparent); border-color: color-mix(in srgb, var(--chart-2) 40%, transparent); color: var(--chart-2); }
+    .row-active-primary { background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+    .script-line-active { background: color-mix(in srgb, var(--primary) 16%, transparent); border-left-color: var(--primary); }
+    .conflict-line-bg { background: color-mix(in srgb, var(--error) 14%, transparent); }
+    .surface-subtle { background: color-mix(in srgb, var(--background) 65%, var(--card)); }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Top Header & Controls -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg badge-primary border flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="18" r="3"></circle>
+              <circle cx="6" cy="6" r="3"></circle>
+              <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+              <line x1="6" y1="9" x2="6" y2="21"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">BookNook Git Workflow</h1>
+              <span id="step-badge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Step 1</span>
+              <span id="head-badge" class="text-xs mono px-2 py-0.5 rounded-full border badge-primary">unborn</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate" id="step-subtitle">Configure Git identity and create bare remote repository</p>
+          </div>
+        </div>
+
+        <!-- Secondary Actions -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="./index.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition flex items-center gap-1" title="Back to launcher">← All UIs</a>
+          <button id="btn-theme-toggle" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="Toggle light/dark theme">☀️ Light</button>
+          <button id="btn-config" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-1.5" title="Edit GIT_NAME and GIT_EMAIL">
+            <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="hidden sm:inline">Identity</span>
+          </button>
+          <button id="btn-copy-script" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copy-label">Copy Script</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Identity Editor Drawer (collapsed by default) -->
+      <div id="config-drawer" class="hidden pt-3 border-t border-[var(--card-border)] flex-wrap items-end gap-3 fade-in">
+        <label class="flex flex-col gap-1 text-xs text-[var(--muted-foreground)] flex-1 min-w-[160px]">
+          GIT_NAME
+          <input id="input-git-name" type="text" value="Your Name" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs mono focus:outline-none focus:border-[var(--primary)]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-[var(--muted-foreground)] flex-1 min-w-[200px]">
+          GIT_EMAIL
+          <input id="input-git-email" type="email" value="you@example.com" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs mono focus:outline-none focus:border-[var(--primary)]" />
+        </label>
+        <button id="btn-apply-config" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90 transition">Apply</button>
+      </div>
+
+      <!-- Playback Controls & Progress Bar -->
+      <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-reset" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="Reset to start">Reset</button>
+          <button id="btn-prev" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Previous command">← Prev</button>
+          <button id="btn-play" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90 transition min-w-[78px]">▶ Play</button>
+          <button id="btn-next" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Next command">Next →</button>
+        </div>
+
+        <div class="flex-1 min-w-[140px] flex items-center gap-2.5">
+          <input id="progress-slider" type="range" min="0" max="0" value="0" class="w-full accent-[var(--primary)] cursor-pointer" />
+          <span id="progress-readout" class="text-xs mono text-[var(--muted-foreground)] whitespace-nowrap">1 / 1</span>
+        </div>
+
+        <label class="text-xs text-[var(--muted-foreground)] hidden md:flex items-center gap-1.5">
+          Speed
+          <select id="play-speed" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-1.5 py-1 text-[var(--foreground)] cursor-pointer">
+            <option value="1600">0.75×</option>
+            <option value="1050" selected>1×</option>
+            <option value="550">2×</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Layout: Sidebar Steps + Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Step Rail -->
+      <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 sm:p-3">
+        <div class="flex items-center justify-between px-1 pb-2 mb-2 border-b border-[var(--card-border)]">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Workflow Steps</span>
+          <span class="text-xs text-[var(--muted-foreground)]" title="Steps 7 and 8 are omitted in the source script">1–6, 9</span>
+        </div>
+        <div id="step-list" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Repo Status Summary -->
+        <div class="hidden lg:block mt-4 pt-3 border-t border-[var(--card-border)] space-y-2 px-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Environment</div>
+          <div class="text-xs space-y-1.5">
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">Directory</span>
+              <span id="env-cwd" class="mono text-[var(--code-foreground)] truncate max-w-[140px]">—</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">Remote</span>
+              <span id="env-remote" class="mono text-[var(--code-foreground)]">none</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">Commits</span>
+              <span id="env-commits" class="mono tabular-nums">0</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">Pushed</span>
+              <span id="env-pushed" class="mono tabular-nums">0</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">Conflicts</span>
+              <span id="env-conflicts" class="mono tabular-nums">0</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Workspace -->
+      <main class="lg:col-span-9 space-y-4 min-w-0">
+
+        <!-- Current Action Banner -->
+        <div id="action-banner" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="action-type-pill" class="text-xs px-2 py-0.5 rounded font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">CMD</span>
+              <span id="action-label" class="text-sm font-medium"></span>
+            </div>
+            <code id="action-cmd" class="block text-xs mono px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--code-foreground)] overflow-x-auto whitespace-pre"></code>
+          </div>
+        </div>
+
+        <!-- Conflict Alert & Interactive Resolver (shown when conflicted in Step 5/6) -->
+        <section id="conflict-panel" class="hidden bg-[var(--card)] border rounded-xl p-3 sm:p-4 space-y-3 fade-in" style="border-color: color-mix(in srgb, var(--error) 55%, transparent);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--error)]"></span>
+              <h2 class="text-sm font-semibold text-[var(--error)]">Merge Conflict in <span class="mono">title.txt</span></h2>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)]">CONFLICT (add/add)</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Both <code class="mono text-[var(--foreground)]">branch-a</code> (now on <code class="mono text-[var(--foreground)]">main</code>) and <code class="mono text-[var(--foreground)]">branch-b</code> created <code class="mono text-[var(--foreground)]">title.txt</code> with different content. Choose how Step 6 resolves it:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button data-resolve="Title: BookNook" class="resolve-btn text-xs px-3 py-1.5 rounded-lg border badge-primary font-medium cursor-pointer hover:opacity-90 transition">Use Script: "Title: BookNook"</button>
+            <button data-resolve="Title: Version A" class="resolve-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer transition">Keep HEAD ("Version A")</button>
+            <button data-resolve="Title: Version B" class="resolve-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer transition">Keep branch-b ("Version B")</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="custom-resolution" type="text" value="Title: BookNook" class="flex-1 min-w-[200px] text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="btn-apply-resolution" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90 transition">Stage &amp; Resolve →</button>
+          </div>
+        </section>
+
+        <!-- Commit Graph Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-3 sm:px-4 py-2.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Commit Graph</h2>
+              <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">• click a node to inspect snapshot</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>main</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>feature-books</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-3)"></span>branch-a</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-4)"></span>branch-b</span>
+            </div>
+          </div>
+          <div id="graph-container" class="p-3 sm:p-4 overflow-x-auto min-h-[170px] flex items-center justify-center">
+            <!-- SVG Graph rendered here -->
+          </div>
+          <!-- Selected Commit Details -->
+          <div id="commit-inspector" class="hidden px-3 sm:px-4 py-2.5 border-t border-[var(--card-border)] surface-subtle text-xs flex-wrap items-center justify-between gap-2">
+            <!-- Populated when clicking a node -->
+          </div>
+        </section>
+
+        <!-- Bottom Split: Terminal + Inspector Tabs -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+          <!-- Terminal Output -->
+          <section class="xl:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col overflow-hidden min-w-0">
+            <div class="px-3 sm:px-4 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Terminal</span>
+                <span id="terminal-count" class="text-xs mono text-[var(--muted-foreground)]">0 lines</span>
+              </div>
+              <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-0.5 text-xs">
+                <button id="term-mode-all" class="px-2 py-0.5 rounded-md cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">All</button>
+                <button id="term-mode-step" class="px-2 py-0.5 rounded-md cursor-pointer text-[var(--muted-foreground)]">Step</button>
+              </div>
+            </div>
+            <div id="terminal-body" class="p-3 mono text-xs leading-relaxed overflow-auto max-h-[340px] min-h-[240px] surface-subtle flex-1 space-y-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- Right Tabbed Inspector: Files / .gitignore / Script -->
+          <section class="xl:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col overflow-hidden min-w-0">
+            <div class="px-2 sm:px-3 pt-2 border-b border-[var(--card-border)] flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+              <button data-tab="files" class="tab-btn text-xs px-3 py-2 border-b-2 border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">Working Tree &amp; Files</button>
+              <button data-tab="gitignore" class="tab-btn text-xs px-3 py-2 border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">.gitignore Tester</button>
+              <button data-tab="script" class="tab-btn text-xs px-3 py-2 border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Source Script</button>
+            </div>
+
+            <!-- Tab: Files -->
+            <div id="tab-files" class="tab-panel p-3 sm:p-4 space-y-3 flex-1 overflow-auto max-h-[340px] min-h-[240px]">
+              <div id="files-empty" class="text-xs text-[var(--muted-foreground)] py-8 text-center">
+                No working directory yet. Advance to Step 2 to clone <code class="mono">booknook</code>.
+              </div>
+              <div id="files-list" class="hidden space-y-1.5"></div>
+              <div id="file-preview-wrap" class="hidden pt-2 border-t border-[var(--card-border)] space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium mono" id="preview-filename"></span>
+                  <span class="text-xs px-2 py-0.5 rounded border border-[var(--border)]" id="preview-status"></span>
+                </div>
+                <pre id="preview-content" class="mono text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] overflow-x-auto leading-relaxed"></pre>
+              </div>
+            </div>
+
+            <!-- Tab: .gitignore Tester -->
+            <div id="tab-gitignore" class="tab-panel hidden p-3 sm:p-4 space-y-3 flex-1 overflow-auto max-h-[340px] min-h-[240px]">
+              <div class="text-xs text-[var(--muted-foreground)]" id="gi-status-msg"></div>
+              <div class="flex flex-wrap gap-2">
+                <input id="gi-input" type="text" placeholder="Type a path (e.g. node_modules/pkg/index.js)" class="flex-1 min-w-[180px] text-xs mono px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                <button id="gi-test-btn" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90">Test</button>
+              </div>
+              <div id="gi-result" class="text-xs px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)]"></div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-medium text-[var(--muted-foreground)]">Quick test samples:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="gi-samples"></div>
+              </div>
+            </div>
+
+            <!-- Tab: Source Script -->
+            <div id="tab-script" class="tab-panel hidden p-2 sm:p-3 flex-1 overflow-auto max-h-[340px] min-h-[240px] surface-subtle">
+              <div id="script-lines" class="mono text-xs leading-relaxed space-y-0.5"></div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Original script (preserved faithfully, using user's GIT_NAME / GIT_EMAIL placeholders)
+    const RAW_SCRIPT = `run() {
+  local line="\\$" a
+  for a in "$@"; do [[ $a == *" "* ]] && line+=" \\"$a\\"" || line+=" $a"; done
+  echo "$line"; "$@"; echo
+}
+
+# Step 1: tell Git who you are (only if not already set)
+git config --global user.name >/dev/null || git config --global user.name "\${GIT_NAME:-Your Name}"
+git config --global user.email >/dev/null || git config --global user.email "\${GIT_EMAIL:-you@example.com}"
+git config --global init.defaultBranch >/dev/null || git config --global init.defaultBranch main
+
+cd "$(mktemp -d)" || exit 1
+git init --quiet --bare -b main origin.git
+
+# Step 2: clone the (empty) remote repository
+run git clone --quiet origin.git booknook
+cd booknook || exit 1
+
+# Step 3: first commits
+echo "BookNook - campus library app" > notes.txt
+run git status --short
+run git add notes.txt
+run git commit -m "Add notes.txt"
+echo "Line 2: commits are snapshots" >> notes.txt
+run git commit -am "Add second line to notes"
+run git push --quiet origin main
+
+# Step 4: feature branch and merge
+run git switch -c feature-books
+echo "List of books page" > books.txt
+git add books.txt
+run git commit -m "Add books page notes"
+run git switch main
+run git merge feature-books
+run git branch -d feature-books
+
+# Step 5: two branches change the same file -> conflict
+git switch --quiet -c branch-a
+echo "Title: Version A" > title.txt
+git add title.txt; git commit --quiet -m "Add title (A)"
+git switch --quiet main
+git switch --quiet -c branch-b
+echo "Title: Version B" > title.txt
+git add title.txt; git commit --quiet -m "Add title (B)"
+git switch --quiet main
+run git merge branch-a
+run git merge branch-b
+run cat title.txt
+
+# Step 6: resolve the conflict by keeping the text we want
+echo "Title: BookNook" > title.txt
+run git add title.txt
+run git commit -m "Resolve conflict in title.txt"
+
+# Step 9: .gitignore keeps secrets and heavy folders out of the repository
+printf "node_modules/\\n.env\\n*.log\\n" > .gitignore
+git add .gitignore; git commit --quiet -m "Add .gitignore"
+run git push --quiet origin main
+run git log --oneline --graph --all
+
+echo "Project folder: $(pwd)"`;
+
+    const STEP_META = [
+      { id: 1, title: "Setup & Bare Remote", subtitle: "Configure Git identity and create bare remote repository origin.git" },
+      { id: 2, title: "Clone Repository", subtitle: "Clone the empty remote origin.git into booknook" },
+      { id: 3, title: "First Commits & Push", subtitle: "Create notes.txt, inspect status, stage, commit, and push to main" },
+      { id: 4, title: "Feature Branch & Merge", subtitle: "Branch feature-books, add books.txt, fast-forward merge & delete branch" },
+      { id: 5, title: "Create Merge Conflict", subtitle: "Modify title.txt independently on branch-a and branch-b, then merge" },
+      { id: 6, title: "Resolve Conflict", subtitle: "Pick final content for title.txt, stage it, and create the merge commit" },
+      { id: 9, title: ".gitignore & Log Graph", subtitle: "Ignore secrets/deps, push main, and inspect commit graph" },
+    ];
+
+    // App Configuration State
+    let config = {
+      name: "Your Name",
+      email: "you@example.com",
+      resolution: "Title: BookNook",
+      tmpDir: "/tmp/tmp.8aF3kQ"
+    };
+
+    // Deterministic short hashes matching the DAG
+    const HASH = {
+      c1: "a1b2c3d",
+      c2: "b2c3d4e",
+      c3: "c3d4e5f",
+      c4: "c4d5e6f",
+      c5: "d5e6f7a",
+      c6: "e6f7a8b",
+      c7: "f7e8d9c",
+    };
+
+    // Helper to build timeline actions (each action produces a complete Git state snapshot)
+    function buildTimeline() {
+      const N = config.name;
+      const E = config.email;
+      const RES = config.resolution;
+      const TMP = config.tmpDir;
+
+      const actions = [];
+      let state = {
+        cwd: "~",
+        hasRemote: false,
+        cloned: false,
+        configSet: false,
+        headBranch: null, // 'main' | 'feature-books' | 'branch-a' | 'branch-b'
+        headCommit: null,
+        branches: {},      // { name: commitId }
+        originMain: null,  // commitId
+        commits: [],       // [{ id, hash, parents, msg, branchHint, filesSnapshot, author, col, row }]
+        working: {},       // { filename: content }
+        staged: {},        // { filename: content }
+        conflicts: [],     // ['title.txt']
+        gitignoreActive: false,
+        mergingFrom: null,
+      };
+      let terminalLog = []; // [{ stepId, cmd, output, kind }]
+
+      const cloneState = () => JSON.parse(JSON.stringify(state));
+
+      const push = (stepId, kind, label, cmd, lineMatch, mutateFn, output = "", termCmd = null) => {
+        mutateFn(state);
+        if (termCmd !== false) {
+          terminalLog.push({
+            stepId,
+            cmd: termCmd !== null ? termCmd : cmd,
+            output,
+            kind,
+          });
+        }
+        actions.push({
+          stepId,
+          kind,
+          label,
+          cmd,
+          lineMatch,
+          state: cloneState(),
+          terminal: JSON.parse(JSON.stringify(terminalLog)),
+        });
+      };
+
+      const makeCommit = (id, msg, branchHint, extraParents = null) => {
+        const parents = extraParents !== null
+          ? extraParents
+          : (state.headCommit ? [state.headCommit] : []);
+        const snapshot = { ...state.working };
+        const commit = {
+          id,
+          hash: HASH[id],
+          parents,
+          msg,
+          branchHint,
+          author: `${N} <${E}>`,
+          filesSnapshot: snapshot,
+        };
+        state.commits.push(commit);
+        state.headCommit = id;
+        state.branches[state.headBranch] = id;
+      };
+
+      // ---- STEP 1 ----
+      push(1, "config", "Set global Git user identity & default branch",
+        `git config --global user.name "${N}"\ngit config --global user.email "${E}"\ngit config --global init.defaultBranch main`,
+        'git config --global user.name',
+        (s) => { s.configSet = true; },
+        `Configured global identity: ${N} <${E}> (defaultBranch=main)`,
+        false
+      );
+
+      push(1, "shell", "Create temporary directory",
+        `cd "$(mktemp -d)" || exit 1`,
+        'mktemp -d',
+        (s) => { s.cwd = TMP; },
+        `Entered ${TMP}`,
+        `$ cd ${TMP}`
+      );
+
+      push(1, "git", "Initialize bare remote repository (origin.git)",
+        `git init --quiet --bare -b main origin.git`,
+        'init --quiet --bare',
+        (s) => { s.hasRemote = true; },
+        `Initialized empty bare Git repository in ${TMP}/origin.git/`,
+        `$ git init --quiet --bare -b main origin.git`
+      );
+
+      // ---- STEP 2 ----
+      push(2, "run", "Clone the empty remote repository into booknook",
+        `run git clone --quiet origin.git booknook\ncd booknook || exit 1`,
+        'git clone --quiet origin.git booknook',
+        (s) => {
+          s.cloned = true;
+          s.cwd = `${TMP}/booknook`;
+          s.headBranch = "main";
+        },
+        `warning: You appear to have cloned an empty repository.`,
+        `$ git clone --quiet origin.git booknook`
+      );
+
+      // ---- STEP 3 ----
+      push(3, "file", "Create notes.txt in working tree",
+        `echo "BookNook - campus library app" > notes.txt`,
+        'echo "BookNook - campus library app"',
+        (s) => {
+          s.working["notes.txt"] = "BookNook - campus library app";
+        },
+        "",
+        `$ echo "BookNook - campus library app" > notes.txt`
+      );
+
+      push(3, "run", "Check short status (notes.txt is untracked)",
+        `run git status --short`,
+        'run git status --short',
+        () => {},
+        `?? notes.txt`,
+        `$ git status --short`
+      );
+
+      push(3, "run", "Stage notes.txt into the index",
+        `run git add notes.txt`,
+        'run git add notes.txt',
+        (s) => {
+          s.staged["notes.txt"] = s.working["notes.txt"];
+        },
+        ``,
+        `$ git add notes.txt`
+      );
+
+      push(3, "run", "Create root commit with notes.txt",
+        `run git commit -m "Add notes.txt"`,
+        'run git commit -m "Add notes.txt"',
+        () => {
+          makeCommit("c1", "Add notes.txt", "main");
+          state.staged = {};
+        },
+        `[main (root-commit) ${HASH.c1}] Add notes.txt\n 1 file changed, 1 insertion(+)\n create mode 100644 notes.txt`,
+        `$ git commit -m "Add notes.txt"`
+      );
+
+      push(3, "file", "Append a second line to notes.txt",
+        `echo "Line 2: commits are snapshots" >> notes.txt`,
+        'Line 2: commits are snapshots',
+        (s) => {
+          s.working["notes.txt"] = "BookNook - campus library app\nLine 2: commits are snapshots";
+        },
+        ``,
+        `$ echo "Line 2: commits are snapshots" >> notes.txt`
+      );
+
+      push(3, "run", "Stage tracked changes & commit with -am",
+        `run git commit -am "Add second line to notes"`,
+        'Add second line to notes',
+        () => {
+          makeCommit("c2", "Add second line to notes", "main");
+          state.staged = {};
+        },
+        `[main ${HASH.c2}] Add second line to notes\n 1 file changed, 1 insertion(+)`,
+        `$ git commit -am "Add second line to notes"`
+      );
+
+      push(3, "run", "Push main branch to origin.git",
+        `run git push --quiet origin main`,
+        'run git push --quiet origin main',
+        (s) => {
+          s.originMain = s.branches["main"];
+        },
+        ``,
+        `$ git push --quiet origin main`
+      );
+
+      // ---- STEP 4 ----
+      push(4, "run", "Create and switch to branch feature-books",
+        `run git switch -c feature-books`,
+        'run git switch -c feature-books',
+        (s) => {
+          s.branches["feature-books"] = s.headCommit;
+          s.headBranch = "feature-books";
+        },
+        `Switched to a new branch 'feature-books'`,
+        `$ git switch -c feature-books`
+      );
+
+      push(4, "file", "Create books.txt and stage it",
+        `echo "List of books page" > books.txt\ngit add books.txt`,
+        'List of books page',
+        (s) => {
+          s.working["books.txt"] = "List of books page";
+          s.staged["books.txt"] = "List of books page";
+        },
+        ``,
+        `$ echo "List of books page" > books.txt && git add books.txt`
+      );
+
+      push(4, "run", "Commit books.txt on feature-books",
+        `run git commit -m "Add books page notes"`,
+        'Add books page notes',
+        () => {
+          makeCommit("c3", "Add books page notes", "feature-books");
+          state.staged = {};
+        },
+        `[feature-books ${HASH.c3}] Add books page notes\n 1 file changed, 1 insertion(+)\n create mode 100644 books.txt`,
+        `$ git commit -m "Add books page notes"`
+      );
+
+      push(4, "run", "Switch back to main (books.txt disappears from working tree)",
+        `run git switch main`,
+        'run git switch main',
+        (s) => {
+          s.headBranch = "main";
+          s.headCommit = s.branches["main"];
+          const snap = s.commits.find(c => c.id === s.headCommit).filesSnapshot;
+          s.working = { ...snap };
+          s.staged = {};
+        },
+        `Switched to branch 'main'`,
+        `$ git switch main`
+      );
+
+      push(4, "run", "Fast-forward merge feature-books into main",
+        `run git merge feature-books`,
+        'run git merge feature-books',
+        (s) => {
+          s.branches["main"] = s.branches["feature-books"];
+          s.headCommit = s.branches["main"];
+          const snap = s.commits.find(c => c.id === s.headCommit).filesSnapshot;
+          s.working = { ...snap };
+        },
+        `Updating ${HASH.c2}..${HASH.c3}\nFast-forward\n books.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 books.txt`,
+        `$ git merge feature-books`
+      );
+
+      push(4, "run", "Delete merged branch feature-books",
+        `run git branch -d feature-books`,
+        'run git branch -d feature-books',
+        (s) => {
+          delete s.branches["feature-books"];
+        },
+        `Deleted branch feature-books (was ${HASH.c3}).`,
+        `$ git branch -d feature-books`
+      );
+
+      // ---- STEP 5 ----
+      push(5, "git", "Create branch-a and commit title.txt (Version A)",
+        `git switch --quiet -c branch-a\necho "Title: Version A" > title.txt\ngit add title.txt; git commit --quiet -m "Add title (A)"`,
+        'Add title (A)',
+        (s) => {
+          s.branches["branch-a"] = s.headCommit;
+          s.headBranch = "branch-a";
+          s.working["title.txt"] = "Title: Version A";
+          makeCommit("c4", "Add title (A)", "branch-a");
+          s.staged = {};
+        },
+        ``,
+        `$ git switch -c branch-a && echo "Title: Version A" > title.txt && git commit -m "Add title (A)"`
+      );
+
+      push(5, "git", "Return to main, create branch-b & commit title.txt (Version B)",
+        `git switch --quiet main\ngit switch --quiet -c branch-b\necho "Title: Version B" > title.txt\ngit add title.txt; git commit --quiet -m "Add title (B)"`,
+        'Add title (B)',
+        (s) => {
+          s.headBranch = "branch-b";
+          const mainSnap = s.commits.find(c => c.id === s.branches["main"]).filesSnapshot;
+          s.working = { ...mainSnap };
+          s.branches["branch-b"] = s.branches["main"];
+          s.headCommit = s.branches["main"];
+          s.working["title.txt"] = "Title: Version B";
+          makeCommit("c5", "Add title (B)", "branch-b", [s.branches["main"]]);
+          s.staged = {};
+        },
+        ``,
+        `$ git switch main && git switch -c branch-b && echo "Title: Version B" > title.txt && git commit -m "Add title (B)"`
+      );
+
+      push(5, "run", "Switch to main and merge branch-a (fast-forward)",
+        `git switch --quiet main\nrun git merge branch-a`,
+        'run git merge branch-a',
+        (s) => {
+          s.headBranch = "main";
+          s.branches["main"] = s.branches["branch-a"];
+          s.headCommit = s.branches["main"];
+          const snap = s.commits.find(c => c.id === s.headCommit).filesSnapshot;
+          s.working = { ...snap };
+        },
+        `Updating ${HASH.c3}..${HASH.c4}\nFast-forward\n title.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 title.txt`,
+        `$ git merge branch-a`
+      );
+
+      const conflictText = `<<<<<<< HEAD\nTitle: Version A\n=======\nTitle: Version B\n>>>>>>> branch-b`;
+
+      push(5, "conflict", "Merge branch-b into main → ADD/ADD CONFLICT!",
+        `run git merge branch-b`,
+        'run git merge branch-b',
+        (s) => {
+          s.working["title.txt"] = conflictText;
+          s.conflicts = ["title.txt"];
+          s.mergingFrom = "branch-b";
+        },
+        `Auto-merging title.txt\nCONFLICT (add/add): Merge conflict in title.txt\nAutomatic merge failed; fix conflicts and then commit the result.`,
+        `$ git merge branch-b`
+      );
+
+      push(5, "run", "Inspect conflict markers in title.txt",
+        `run cat title.txt`,
+        'run cat title.txt',
+        () => {},
+        conflictText,
+        `$ cat title.txt`
+      );
+
+      // ---- STEP 6 ----
+      push(6, "file", `Write resolved content ("${RES}") to title.txt`,
+        `echo "${RES}" > title.txt`,
+        'echo "Title: BookNook" > title.txt',
+        (s) => {
+          s.working["title.txt"] = RES;
+        },
+        ``,
+        `$ echo "${RES}" > title.txt`
+      );
+
+      push(6, "run", "Stage title.txt to mark conflict resolved",
+        `run git add title.txt`,
+        'run git add title.txt',
+        (s) => {
+          s.staged["title.txt"] = RES;
+          s.conflicts = [];
+        },
+        ``,
+        `$ git add title.txt`
+      );
+
+      push(6, "run", "Commit merge resolution with two parents",
+        `run git commit -m "Resolve conflict in title.txt"`,
+        'Resolve conflict in title.txt',
+        (s) => {
+          makeCommit("c6", "Resolve conflict in title.txt", "main", [s.branches["main"], s.branches["branch-b"]]);
+          s.staged = {};
+          s.mergingFrom = null;
+        },
+        `[main ${HASH.c6}] Resolve conflict in title.txt`,
+        `$ git commit -m "Resolve conflict in title.txt"`
+      );
+
+      // ---- STEP 9 ----
+      push(9, "git", "Create .gitignore and commit it",
+        `printf "node_modules/\\n.env\\n*.log\\n" > .gitignore\ngit add .gitignore; git commit --quiet -m "Add .gitignore"`,
+        'Add .gitignore',
+        (s) => {
+          s.working[".gitignore"] = "node_modules/\n.env\n*.log\n";
+          s.gitignoreActive = true;
+          makeCommit("c7", "Add .gitignore", "main");
+          s.staged = {};
+        },
+        ``,
+        `$ printf "node_modules/\\n.env\\n*.log\\n" > .gitignore && git add .gitignore && git commit -m "Add .gitignore"`
+      );
+
+      push(9, "run", "Push all commits on main to origin.git",
+        `run git push --quiet origin main`,
+        'run git push --quiet origin main',
+        (s) => {
+          s.originMain = s.branches["main"];
+        },
+        ``,
+        `$ git push --quiet origin main`
+      );
+
+      const logOutput = [
+        `* ${HASH.c7} (HEAD -> main, origin/main) Add .gitignore`,
+        `*   ${HASH.c6} Resolve conflict in title.txt`,
+        `|\\`,
+        `| * ${HASH.c5} (branch-b) Add title (B)`,
+        `* | ${HASH.c4} (branch-a) Add title (A)`,
+        `|/`,
+        `* ${HASH.c3} Add books page notes`,
+        `* ${HASH.c2} Add second line to notes`,
+        `* ${HASH.c1} Add notes.txt`,
+      ].join("\n");
+
+      push(9, "run", "View compact commit graph with git log",
+        `run git log --oneline --graph --all`,
+        'run git log --oneline --graph --all',
+        () => {},
+        logOutput,
+        `$ git log --oneline --graph --all`
+      );
+
+      return actions;
+    }
+
+    // Global UI state
+    let timeline = buildTimeline();
+    let currentIndex = 0;
+    let selectedCommitId = null;
+    let selectedFile = null;
+    let activeTab = "files";
+    let termMode = "all"; // 'all' | 'step'
+    let playTimer = null;
+
+    // DOM References
+    const elStepBadge = document.getElementById("step-badge");
+    const elHeadBadge = document.getElementById("head-badge");
+    const elStepSubtitle = document.getElementById("step-subtitle");
+    const elStepList = document.getElementById("step-list");
+    const elProgressSlider = document.getElementById("progress-slider");
+    const elProgressReadout = document.getElementById("progress-readout");
+    const elBtnPrev = document.getElementById("btn-prev");
+    const elBtnNext = document.getElementById("btn-next");
+    const elBtnPlay = document.getElementById("btn-play");
+    const elBtnReset = document.getElementById("btn-reset");
+    const elPlaySpeed = document.getElementById("play-speed");
+    const elActionTypePill = document.getElementById("action-type-pill");
+    const elActionLabel = document.getElementById("action-label");
+    const elActionCmd = document.getElementById("action-cmd");
+    const elConflictPanel = document.getElementById("conflict-panel");
+    const elGraphContainer = document.getElementById("graph-container");
+    const elCommitInspector = document.getElementById("commit-inspector");
+    const elTerminalBody = document.getElementById("terminal-body");
+    const elTerminalCount = document.getElementById("terminal-count");
+    const elFilesEmpty = document.getElementById("files-empty");
+    const elFilesList = document.getElementById("files-list");
+    const elFilePreviewWrap = document.getElementById("file-preview-wrap");
+    const elPreviewFilename = document.getElementById("preview-filename");
+    const elPreviewStatus = document.getElementById("preview-status");
+    const elPreviewContent = document.getElementById("preview-content");
+    const elEnvCwd = document.getElementById("env-cwd");
+    const elEnvRemote = document.getElementById("env-remote");
+    const elEnvCommits = document.getElementById("env-commits");
+    const elEnvPushed = document.getElementById("env-pushed");
+    const elEnvConflicts = document.getElementById("env-conflicts");
+
+    // Color lookup using semantic theme vars
+    function branchColor(name) {
+      if (name === "main") return "var(--chart-1)";
+      if (name === "feature-books") return "var(--chart-2)";
+      if (name === "branch-a") return "var(--chart-3)";
+      if (name === "branch-b") return "var(--chart-4)";
+      return "var(--primary)";
+    }
+
+    // Count reachable ancestors for pushed readout
+    function countReachable(commits, rootId) {
+      if (!rootId) return 0;
+      const map = Object.fromEntries(commits.map(c => [c.id, c]));
+      const seen = new Set();
+      const stack = [rootId];
+      while (stack.length) {
+        const cur = stack.pop();
+        if (!cur || seen.has(cur) || !map[cur]) continue;
+        seen.add(cur);
+        for (const p of map[cur].parents) stack.push(p);
+      }
+      return seen.size;
+    }
+
+    // Escape HTML safely
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Render SVG Commit Graph
+    function renderGraph(state) {
+      const commits = state.commits;
+      if (!commits.length) {
+        const msg = !state.hasRemote
+          ? "No repository initialized yet. Step forward to create origin.git."
+          : !state.cloned
+            ? "Bare remote origin.git is ready (0 commits). Next: clone it."
+            : "Repository cloned! Branch main is unborn until your first commit.";
+        elGraphContainer.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] text-center py-6 px-4">${esc(msg)}</div>`;
+        elCommitInspector.classList.add("hidden");
+        return;
+      }
+
+      // Fixed clean DAG coordinates for BookNook commits (left -> right timeline)
+      const POS = {
+        c1: { col: 0, row: 0 },
+        c2: { col: 1, row: 0 },
+        c3: { col: 2, row: 1 },
+        c4: { col: 3, row: 0 },
+        c5: { col: 3, row: 1 },
+        c6: { col: 4, row: 0 },
+        c7: { col: 5, row: 0 },
+      };
+      // If feature-books is merged and we want it visually distinct:
+      // Show c3 on row 1 if feature-books exists or as a branch lane
+      const dx = 128;
+      const dy = 74;
+      const padX = 56;
+      const padY = 58;
+      const maxCol = Math.max(...commits.map(c => POS[c.id].col));
+      const hasRow1 = commits.some(c => POS[c.id].row === 1);
+      const svgW = Math.max(420, padX * 2 + maxCol * dx + 40);
+      const svgH = hasRow1 ? padY * 2 + dy + 22 : padY * 2 + 24;
+
+      const byId = Object.fromEntries(commits.map(c => [c.id, c]));
+      const coord = (id) => ({
+        x: padX + POS[id].col * dx,
+        y: padY + POS[id].row * dy,
+      });
+
+      let edgesSvg = "";
+      for (const c of commits) {
+        const to = coord(c.id);
+        for (let i = 0; i < c.parents.length; i++) {
+          const pId = c.parents[i];
+          if (!byId[pId]) continue;
+          const from = coord(pId);
+          const strokeCol = (c.id === "c6" && i === 1) ? branchColor("branch-b")
+            : c.id === "c3" ? branchColor("feature-books")
+            : c.id === "c5" ? branchColor("branch-b")
+            : c.id === "c4" ? branchColor("branch-a")
+            : branchColor("main");
+          if (from.y === to.y) {
+            edgesSvg += `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${strokeCol}" stroke-width="2.5" stroke-opacity="0.85" />`;
+          } else {
+            const mx = (from.x + to.x) / 2;
+            edgesSvg += `<path d="M ${from.x} ${from.y} C ${mx} ${from.y}, ${mx} ${to.y}, ${to.x} ${to.y}" fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-opacity="0.85" />`;
+          }
+        }
+      }
+
+      // If merging conflict is active, draw dashed pending merge edge from branch-b -> main
+      if (state.conflicts.length > 0 && byId["c4"] && byId["c5"]) {
+        const a = coord("c4");
+        const b = coord("c5");
+        edgesSvg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--error)" stroke-width="2" stroke-dasharray="5,4" />`;
+      }
+
+      // Collect ref labels per commit
+      const labelsByCommit = {};
+      const addLabel = (id, text, color, isHead = false) => {
+        if (!id || !byId[id]) return;
+        if (!labelsByCommit[id]) labelsByCommit[id] = [];
+        labelsByCommit[id].push({ text, color, isHead });
+      };
+      for (const [bName, cId] of Object.entries(state.branches)) {
+        const isHead = state.headBranch === bName;
+        addLabel(cId, isHead ? `HEAD → ${bName}` : bName, branchColor(bName), isHead);
+      }
+      if (state.originMain) {
+        addLabel(state.originMain, "origin/main", "var(--success)", false);
+      }
+
+      let nodesSvg = "";
+      for (const c of commits) {
+        const { x, y } = coord(c.id);
+        const col = branchColor(c.branchHint);
+        const isHead = state.headCommit === c.id;
+        const isSelected = selectedCommitId === c.id;
+
+        if (isHead) {
+          nodesSvg += `<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="${col}" stroke-width="2" class="pulse-ring" style="transform-origin:${x}px ${y}px;" />`;
+        }
+        nodesSvg += `
+          <g class="commit-node" data-id="${c.id}" style="cursor:pointer;">
+            <circle cx="${x}" cy="${y}" r="${isSelected ? 15 : 12}" fill="var(--card)" stroke="${isSelected ? 'var(--foreground)' : col}" stroke-width="${isSelected ? 3 : 2.5}" />
+            <circle cx="${x}" cy="${y}" r="4.5" fill="${col}" />
+            <text x="${x}" y="${y + 26}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace">${c.hash}</text>
+          </g>`;
+
+        // Draw branch & origin badges above (row 0) or below (row 1)
+        const badges = labelsByCommit[c.id] || [];
+        badges.forEach((b, idx) => {
+          const bw = Math.max(54, b.text.length * 7.2 + 16);
+          const bh = 20;
+          const bx = x - bw / 2;
+          const by = POS[c.id].row === 0
+            ? y - 34 - idx * 23
+            : y + 36 + idx * 23;
+          nodesSvg += `
+            <g>
+              <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="var(--background)" stroke="${b.color}" stroke-width="${b.isHead ? 1.8 : 1.2}" />
+              <text x="${x}" y="${by + 14}" text-anchor="middle" fill="${b.color}" font-size="12" font-weight="${b.isHead ? 600 : 500}" font-family="ui-monospace, monospace">${esc(b.text)}</text>
+            </g>`;
+        });
+      }
+
+      // Compute extra vertical room for stacked badges on row 0 / row 1
+      let topExtra = 0;
+      let botExtra = 0;
+      for (const [id, badges] of Object.entries(labelsByCommit)) {
+        if (POS[id].row === 0) topExtra = Math.max(topExtra, badges.length * 24);
+        else botExtra = Math.max(botExtra, badges.length * 24 + 10);
+      }
+      const viewY = -Math.max(10, topExtra - 12);
+      const totalH = svgH + Math.max(0, topExtra - 12) + botExtra;
+
+      elGraphContainer.innerHTML = `
+        <svg viewBox="0 ${viewY} ${svgW} ${totalH}" width="${svgW}" height="${totalH}" class="max-w-full h-auto block select-none">
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>`;
+
+      elGraphContainer.querySelectorAll(".commit-node").forEach(node => {
+        node.addEventListener("click", () => {
+          selectedCommitId = node.dataset.id === selectedCommitId ? null : node.dataset.id;
+          renderCommitInspector(state);
+          renderGraph(state);
+        });
+      });
+
+      renderCommitInspector(state);
+    }
+
+    function renderCommitInspector(state) {
+      if (!selectedCommitId) {
+        elCommitInspector.classList.add("hidden");
+        elCommitInspector.classList.remove("flex");
+        return;
+      }
+      const c = state.commits.find(x => x.id === selectedCommitId);
+      if (!c) {
+        selectedCommitId = null;
+        elCommitInspector.classList.add("hidden");
+        return;
+      }
+      const parentHashes = c.parents.length
+        ? c.parents.map(pid => HASH[pid]).join(", ")
+        : "none (root-commit)";
+      const fileNames = Object.keys(c.filesSnapshot);
+      elCommitInspector.classList.remove("hidden");
+      elCommitInspector.classList.add("flex");
+      elCommitInspector.innerHTML = `
+        <div class="space-y-0.5 min-w-0">
+          <div><span class="mono font-semibold text-[var(--primary)]">${c.hash}</span> — <span class="font-medium">${esc(c.msg)}</span></div>
+          <div class="text-[var(--muted-foreground)]">Author: ${esc(c.author)} · Parents: <span class="mono">${parentHashes}</span></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${fileNames.map(f => `<span class="mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(f)}</span>`).join("")}
+        </div>`;
+    }
+
+    // Render Step Rail
+    function renderSteps(activeStepId) {
+      elStepList.innerHTML = STEP_META.map(step => {
+        const firstIdx = timeline.findIndex(a => a.stepId === step.id);
+        const lastIdx = timeline.map(a => a.stepId).lastIndexOf(step.id);
+        const isCurrent = step.id === activeStepId;
+        const isDone = lastIdx < currentIndex;
+        const dotColor = isCurrent
+          ? "bg-[var(--primary)]"
+          : isDone
+            ? "bg-[var(--success)]"
+            : "bg-[var(--border)]";
+        const cardStyle = isCurrent
+          ? "row-active-primary text-[var(--foreground)]"
+          : "bg-transparent border-transparent hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+
+        return `
+          <button data-goto="${firstIdx}" class="step-btn shrink-0 lg:w-full text-left px-2.5 py-2 rounded-lg border transition cursor-pointer flex items-center gap-2.5 ${cardStyle}">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-medium whitespace-nowrap lg:truncate">Step ${step.id}: ${esc(step.title)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] hidden lg:block truncate">${lastIdx - firstIdx + 1} action${lastIdx - firstIdx > 0 ? "s" : ""}</div>
+            </div>
+          </button>`;
+      }).join("");
+
+      elStepList.querySelectorAll(".step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          currentIndex = Number(btn.dataset.goto);
+          selectedCommitId = null;
+          render();
+        });
+      });
+    }
+
+    // Render Terminal
+    function renderTerminal(action) {
+      const entries = termMode === "all"
+        ? action.terminal
+        : action.terminal.filter(t => t.stepId === action.stepId);
+
+      elTerminalCount.textContent = `${entries.length} cmd${entries.length === 1 ? "" : "s"}`;
+      if (!entries.length) {
+        elTerminalBody.innerHTML = `<div class="text-[var(--muted-foreground)]">No terminal output yet for this step.</div>`;
+        return;
+      }
+
+      elTerminalBody.innerHTML = entries.map(e => {
+        const isConflict = e.kind === "conflict";
+        const outColor = isConflict ? "text-[var(--error)]" : "text-[var(--muted-foreground)]";
+        return `
+          <div class="space-y-0.5">
+            <div class="text-[var(--code-foreground)] break-all">${esc(e.cmd)}</div>
+            ${e.output ? `<pre class="${outColor} whitespace-pre-wrap break-words pl-2 border-l-2 ${isConflict ? "border-[var(--error)]" : "border-[var(--card-border)]"}">${esc(e.output)}</pre>` : ""}
+          </div>`;
+      }).join("");
+      elTerminalBody.scrollTop = elTerminalBody.scrollHeight;
+    }
+
+    // Render Working Tree Files & Preview
+    function fileStatus(filename, state) {
+      if (state.conflicts.includes(filename)) return { code: "UU", label: "CONFLICT", cls: "badge-error" };
+      const headSnap = state.headCommit ? state.commits.find(c => c.id === state.headCommit)?.filesSnapshot || {} : {};
+      const inHead = Object.prototype.hasOwnProperty.call(headSnap, filename);
+      const inStaged = Object.prototype.hasOwnProperty.call(state.staged, filename);
+      const workVal = state.working[filename];
+      if (!inHead && !inStaged) return { code: "??", label: "untracked", cls: "badge-warning" };
+      if (!inHead && inStaged) return { code: "A ", label: "staged new", cls: "badge-success" };
+      if (inHead && inStaged && state.staged[filename] !== headSnap[filename]) return { code: "M ", label: "staged mod", cls: "badge-primary" };
+      if (inHead && workVal !== headSnap[filename]) return { code: " M", label: "modified", cls: "badge-warning" };
+      return { code: "OK", label: "committed", cls: "text-[var(--muted-foreground)] border-[var(--border)] bg-[var(--secondary)]" };
+    }
+
+    function renderFiles(state) {
+      if (!state.cloned) {
+        elFilesEmpty.classList.remove("hidden");
+        elFilesList.classList.add("hidden");
+        elFilePreviewWrap.classList.add("hidden");
+        return;
+      }
+      elFilesEmpty.classList.add("hidden");
+      elFilesList.classList.remove("hidden");
+
+      const names = Object.keys(state.working).sort();
+      if (!names.length) {
+        elFilesList.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">Working tree is empty (clean unborn repo).</div>`;
+        elFilePreviewWrap.classList.add("hidden");
+        return;
+      }
+
+      if (!selectedFile || !names.includes(selectedFile)) {
+        selectedFile = state.conflicts[0] || names[names.length - 1];
+      }
+
+      elFilesList.innerHTML = names.map(f => {
+        const st = fileStatus(f, state);
+        const active = f === selectedFile ? "row-active-primary" : "border-[var(--card-border)] bg-[var(--background)] hover:bg-[var(--secondary)]";
+        return `
+          <button data-file="${esc(f)}" class="file-row w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs cursor-pointer transition ${active}">
+            <span class="mono font-medium truncate">${esc(f)}</span>
+            <span class="mono px-1.5 py-0.5 rounded border text-xs shrink-0 ${st.cls}">${st.code.trim()} ${st.label}</span>
+          </button>`;
+      }).join("");
+
+      elFilesList.querySelectorAll(".file-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedFile = btn.dataset.file;
+          renderFiles(state);
+        });
+      });
+
+      const content = state.working[selectedFile] || "";
+      const st = fileStatus(selectedFile, state);
+      elFilePreviewWrap.classList.remove("hidden");
+      elPreviewFilename.textContent = selectedFile;
+      elPreviewStatus.textContent = st.label;
+      elPreviewStatus.className = `text-xs px-2 py-0.5 rounded border ${st.cls}`;
+
+      // Highlight conflict markers nicely
+      elPreviewContent.innerHTML = content.split("\n").map(line => {
+        if (line.startsWith("<<<<<<<") || line.startsWith(">>>>>>>") || line === "=======") {
+          return `<span class="block px-1 -mx-1 conflict-line-bg text-[var(--error)] font-semibold">${esc(line)}</span>`;
+        }
+        return `<span class="block">${esc(line)}</span>`;
+      }).join("");
+    }
+
+    // .gitignore Tester
+    function matchGitignore(path) {
+      const p = path.trim().replace(/^\/+/, "");
+      if (!p) return null;
+      if (p === "node_modules" || p.startsWith("node_modules/") || p.includes("/node_modules/")) {
+        return { ignored: true, rule: "node_modules/" };
+      }
+      if (p === ".env" || p.endsWith("/.env")) {
+        return { ignored: true, rule: ".env" };
+      }
+      if (p.endsWith(".log")) {
+        return { ignored: true, rule: "*.log" };
+      }
+      return { ignored: false, rule: null };
+    }
+
+    const GI_SAMPLES = [
+      "node_modules/react/index.js",
+      ".env",
+      "server.log",
+      "logs/error.log",
+      "notes.txt",
+      "books.txt",
+      "title.txt",
+      "src/.env",
+    ];
+
+    function renderGitignoreTab(state) {
+      const statusMsg = document.getElementById("gi-status-msg");
+      if (state.gitignoreActive) {
+        statusMsg.innerHTML = `Active <code class="mono text-[var(--foreground)]">.gitignore</code> rules from Step 9: <span class="mono text-[var(--primary)]">node_modules/</span>, <span class="mono text-[var(--primary)]">.env</span>, <span class="mono text-[var(--primary)]">*.log</span>`;
+      } else {
+        statusMsg.innerHTML = `Previewing Step 9 rules (<code class="mono">node_modules/</code>, <code class="mono">.env</code>, <code class="mono">*.log</code>). Advance to Step 9 to commit <code class="mono">.gitignore</code>.`;
+      }
+
+      const input = document.getElementById("gi-input");
+      const resultEl = document.getElementById("gi-result");
+      const testPath = input.value || "node_modules/react/index.js";
+      const res = matchGitignore(testPath);
+      if (res && res.ignored) {
+        resultEl.innerHTML = `<span class="font-semibold text-[var(--warning)]">IGNORED</span> — <code class="mono">${esc(testPath)}</code> matches rule <code class="mono font-semibold text-[var(--primary)]">${esc(res.rule)}</code>`;
+      } else {
+        resultEl.innerHTML = `<span class="font-semibold text-[var(--success)]">TRACKED</span> — <code class="mono">${esc(testPath)}</code> is not ignored by <code class="mono">.gitignore</code>`;
+      }
+
+      const samplesEl = document.getElementById("gi-samples");
+      samplesEl.innerHTML = GI_SAMPLES.map(s => {
+        const m = matchGitignore(s);
+        return `
+          <button data-sample="${esc(s)}" class="gi-sample text-left px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer flex items-center justify-between gap-2 text-xs">
+            <span class="mono truncate">${esc(s)}</span>
+            <span class="shrink-0 font-medium ${m.ignored ? "text-[var(--warning)]" : "text-[var(--success)]"}">${m.ignored ? "ignored" : "tracked"}</span>
+          </button>`;
+      }).join("");
+
+      samplesEl.querySelectorAll(".gi-sample").forEach(btn => {
+        btn.addEventListener("click", () => {
+          input.value = btn.dataset.sample;
+          renderGitignoreTab(state);
+        });
+      });
+    }
+
+    // Source Script Renderer with Active Line Highlight
+    function renderScript(action) {
+      const container = document.getElementById("script-lines");
+      const lines = RAW_SCRIPT.split("\n");
+      container.innerHTML = lines.map((line, i) => {
+        const isHit = action.lineMatch && line.includes(action.lineMatch);
+        const isComment = line.trim().startsWith("#");
+        const rowCls = isHit
+          ? "script-line-active border-l-2 text-[var(--foreground)] font-medium"
+          : isComment
+            ? "text-[var(--muted-foreground)] border-l-2 border-transparent"
+            : "text-[var(--code-foreground)] border-l-2 border-transparent";
+        return `<div class="px-2 py-0.5 whitespace-pre overflow-x-auto ${rowCls}"><span class="inline-block w-7 text-[var(--muted-foreground)] select-none">${i + 1}</span>${esc(line)}</div>`;
+      }).join("");
+
+      const highlighted = container.querySelector(".script-line-active");
+      if (highlighted && activeTab === "script") {
+        highlighted.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+
+    // Master Render
+    function render() {
+      const action = timeline[currentIndex];
+      const meta = STEP_META.find(s => s.id === action.stepId);
+      const state = action.state;
+
+      // Header
+      elStepBadge.textContent = `Step ${action.stepId}`;
+      elStepSubtitle.textContent = meta.subtitle;
+      elHeadBadge.textContent = state.headBranch
+        ? (state.headCommit ? `HEAD → ${state.headBranch} (${HASH[state.headCommit]})` : `HEAD → ${state.headBranch} (unborn)`)
+        : "no repo";
+
+      // Slider & Nav Buttons
+      elProgressSlider.max = timeline.length - 1;
+      elProgressSlider.value = currentIndex;
+      elProgressReadout.textContent = `${currentIndex + 1} / ${timeline.length}`;
+      elBtnPrev.disabled = currentIndex === 0;
+      elBtnNext.disabled = currentIndex === timeline.length - 1;
+
+      // Environment Summary
+      elEnvCwd.textContent = state.cwd;
+      elEnvRemote.textContent = state.hasRemote ? "origin.git" : "none";
+      elEnvCommits.textContent = state.commits.length;
+      elEnvPushed.textContent = countReachable(state.commits, state.originMain);
+      elEnvConflicts.textContent = state.conflicts.length;
+      elEnvConflicts.className = state.conflicts.length
+        ? "mono tabular-nums font-semibold text-[var(--error)]"
+        : "mono tabular-nums";
+
+      // Action Banner
+      const kindMap = {
+        config: { label: "CONFIG", cls: "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" },
+        shell: { label: "SHELL", cls: "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" },
+        file: { label: "FILE", cls: "badge-info border" },
+        git: { label: "GIT", cls: "badge-primary border" },
+        run: { label: "RUN", cls: "badge-success border" },
+        conflict: { label: "CONFLICT", cls: "badge-error border" },
+      };
+      const km = kindMap[action.kind] || kindMap.git;
+      elActionTypePill.textContent = km.label;
+      elActionTypePill.className = `text-xs px-2 py-0.5 rounded font-semibold ${km.cls}`;
+      elActionLabel.textContent = action.label;
+      elActionCmd.textContent = action.cmd;
+
+      // Conflict Interactive Resolver Panel
+      if (state.conflicts.length > 0) {
+        elConflictPanel.classList.remove("hidden");
+        document.getElementById("custom-resolution").value = config.resolution;
+      } else {
+        elConflictPanel.classList.add("hidden");
+      }
+
+      // Update Components
+      renderSteps(action.stepId);
+      renderGraph(state);
+      renderTerminal(action);
+      renderFiles(state);
+      renderGitignoreTab(state);
+      renderScript(action);
+    }
+
+    // Playback Logic
+    function stopPlay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      elBtnPlay.textContent = "▶ Play";
+    }
+
+    function togglePlay() {
+      if (playTimer) {
+        stopPlay();
+        return;
+      }
+      if (currentIndex === timeline.length - 1) currentIndex = 0;
+      elBtnPlay.textContent = "⏸ Pause";
+      playTimer = setInterval(() => {
+        if (currentIndex < timeline.length - 1) {
+          currentIndex++;
+          selectedCommitId = null;
+          render();
+        } else {
+          stopPlay();
+        }
+      }, Number(elPlaySpeed.value));
+    }
+
+    // Event Listeners
+    elBtnPrev.addEventListener("click", () => {
+      stopPlay();
+      if (currentIndex > 0) { currentIndex--; selectedCommitId = null; render(); }
+    });
+    elBtnNext.addEventListener("click", () => {
+      stopPlay();
+      if (currentIndex < timeline.length - 1) { currentIndex++; selectedCommitId = null; render(); }
+    });
+    elBtnReset.addEventListener("click", () => {
+      stopPlay();
+      currentIndex = 0;
+      selectedCommitId = null;
+      render();
+    });
+    elBtnPlay.addEventListener("click", togglePlay);
+    elPlaySpeed.addEventListener("change", () => {
+      if (playTimer) { stopPlay(); togglePlay(); }
+    });
+    elProgressSlider.addEventListener("input", () => {
+      stopPlay();
+      currentIndex = Number(elProgressSlider.value);
+      selectedCommitId = null;
+      render();
+    });
+
+    // Keyboard navigation
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight") { elBtnNext.click(); }
+      else if (e.key === "ArrowLeft") { elBtnPrev.click(); }
+      else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    });
+
+    // Identity drawer
+    document.getElementById("btn-config").addEventListener("click", () => {
+      const d = document.getElementById("config-drawer");
+      d.classList.toggle("hidden");
+      d.classList.toggle("flex");
+    });
+    document.getElementById("btn-apply-config").addEventListener("click", () => {
+      config.name = document.getElementById("input-git-name").value.trim() || "Your Name";
+      config.email = document.getElementById("input-git-email").value.trim() || "you@example.com";
+      timeline = buildTimeline();
+      document.getElementById("config-drawer").classList.add("hidden");
+      document.getElementById("config-drawer").classList.remove("flex");
+      render();
+    });
+
+    // Copy script
+    document.getElementById("btn-copy-script").addEventListener("click", async () => {
+      const lbl = document.getElementById("copy-label");
+      try {
+        await navigator.clipboard.writeText(RAW_SCRIPT);
+        lbl.textContent = "Copied!";
+      } catch {
+        lbl.textContent = "Select Script tab";
+      }
+      setTimeout(() => { lbl.textContent = "Copy Script"; }, 1800);
+    });
+
+    // Conflict resolver buttons
+    document.querySelectorAll(".resolve-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("custom-resolution").value = btn.dataset.resolve;
+      });
+    });
+    document.getElementById("btn-apply-resolution").addEventListener("click", () => {
+      config.resolution = document.getElementById("custom-resolution").value || "Title: BookNook";
+      timeline = buildTimeline();
+      // Jump to Step 6's final commit action
+      const idx = timeline.findIndex(a => a.stepId === 6);
+      if (idx !== -1) currentIndex = idx;
+      render();
+    });
+
+    // Terminal mode toggles
+    const btnTermAll = document.getElementById("term-mode-all");
+    const btnTermStep = document.getElementById("term-mode-step");
+    btnTermAll.addEventListener("click", () => {
+      termMode = "all";
+      btnTermAll.className = "px-2 py-0.5 rounded-md cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium";
+      btnTermStep.className = "px-2 py-0.5 rounded-md cursor-pointer text-[var(--muted-foreground)]";
+      renderTerminal(timeline[currentIndex]);
+    });
+    btnTermStep.addEventListener("click", () => {
+      termMode = "step";
+      btnTermStep.className = "px-2 py-0.5 rounded-md cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium";
+      btnTermAll.className = "px-2 py-0.5 rounded-md cursor-pointer text-[var(--muted-foreground)]";
+      renderTerminal(timeline[currentIndex]);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? "tab-btn text-xs px-3 py-2 border-b-2 border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer"
+            : "tab-btn text-xs px-3 py-2 border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
+        });
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${activeTab}`).classList.remove("hidden");
+        if (activeTab === "script") renderScript(timeline[currentIndex]);
+      });
+    });
+
+    // .gitignore live tester
+    document.getElementById("gi-test-btn").addEventListener("click", () => renderGitignoreTab(timeline[currentIndex].state));
+    document.getElementById("gi-input").addEventListener("input", () => renderGitignoreTab(timeline[currentIndex].state));
+
+    // Standalone theme toggle
+    (function initTheme() {
+      const root = document.documentElement;
+      const saved = (() => { try { return localStorage.getItem("adp_git_ui_theme"); } catch { return null; } })();
+      const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      root.dataset.theme = saved || (prefersLight ? "light" : "dark");
+      const btn = document.getElementById("btn-theme-toggle");
+      const sync = () => { btn.textContent = root.dataset.theme === "light" ? "🌙 Dark" : "☀️ Light"; };
+      sync();
+      btn.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+        try { localStorage.setItem("adp_git_ui_theme", root.dataset.theme); } catch {}
+        sync();
+      });
+    })();
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
